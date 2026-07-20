@@ -1,0 +1,46 @@
+name: Pebel Review Audit
+
+on:
+  workflow_dispatch:
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run audit
+        env:
+          PLAYER_EMAIL: review-player@pebel.app
+          PLAYER_PASSWORD: ${{ secrets.REVIEW_PLAYER_PASSWORD }}
+          BACKER_EMAIL: review-backer@pebel.app
+          BACKER_PASSWORD: ${{ secrets.REVIEW_BACKER_PASSWORD }}
+          BASE_URL: https://pebel.app
+        run: |
+          set -o pipefail
+          npm test 2>&1 | tee run-terminal.log
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pebel-review-results
+          path: |
+            review-output
+            playwright-report
+            test-results
+            run-terminal.log
+          if-no-files-found: warn
