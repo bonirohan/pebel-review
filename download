@@ -1,0 +1,8 @@
+# Password login (the tokened /review-login route has a server bug; the normal
+# /login form works). Emails are pre-filled; paste the two passwords (provided
+# separately — do NOT commit real passwords).
+PLAYER_EMAIL=review-player@pebel.app
+PLAYER_PASSWORD=PASTE_PLAYER_PASSWORD_HERE
+BACKER_EMAIL=review-backer@pebel.app
+BACKER_PASSWORD=PASTE_BACKER_PASSWORD_HERE
+BASE_URL=https://pebel.app
