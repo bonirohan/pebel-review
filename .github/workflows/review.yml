@@ -1,8 +1,6 @@
 name: Pebel Review Audit
-
 on:
   workflow_dispatch:
-
 jobs:
   audit:
     runs-on: ubuntu-latest
@@ -10,18 +8,14 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
           node-version: 20
-
       - name: Install dependencies
         run: npm install
-
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
-
       - name: Run audit
         env:
           PLAYER_EMAIL: review-player@pebel.app
@@ -32,7 +26,9 @@ jobs:
         run: |
           set -o pipefail
           npm test 2>&1 | tee run-terminal.log
-
+      - name: Show accessibility problems
+        if: always()
+        run: node -e 'const fs=require("fs"),path=require("path");function walk(d){let o=[];let e=[];try{e=fs.readdirSync(d)}catch(_){return o}for(const n of e){const p=path.join(d,n);let s;try{s=fs.statSync(p)}catch(_){continue}if(s.isDirectory())o=o.concat(walk(p));else if(n.endsWith(".json"))o.push(p)}return o}const L=[];for(const f of walk("review-output")){let d;try{d=JSON.parse(fs.readFileSync(f,"utf8"))}catch(_){continue}const a=Array.isArray(d)?d:[d];for(const o of a){const v=(o&&o.violations)||(o&&o.axe&&o.axe.violations);if(!Array.isArray(v)||!v.length)continue;for(const x of v){const t=(x.nodes||[]).slice(0,3).map(n=>(n.target||[]).join(" ")).join("  |  ");L.push(f+"\n   "+x.id+" ["+x.impact+"] "+x.help+"\n   WHERE: "+t)}}}console.log("==== AXE VIOLATIONS ("+L.length+") ====");console.log(L.length?L.join("\n\n"):"none - check review-output layout")'
       - name: Upload results
         if: always()
         uses: actions/upload-artifact@v4
